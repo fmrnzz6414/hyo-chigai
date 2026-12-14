@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>表のちがい探し</title>
+<!-- アイコン：パソコンのタブは埋め込み画像、スマホのホーム画面は同じフォルダの画像（icon-180.png・icon-192.png） -->
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAEx0lEQVR4AeyZe0xTVxzHz+mgSHlI54hxhqkMdAJlFjSUkbFN2cyic8myxKGbm9PphGh0y5LNuewP2WK2RWHqcA6HybKyTJM5sqnZhIiIEZ8IotbnH1TEB7SlFKTQXn+31nKF+zj39lyfbb6ce87vnN/jc057E+7VJKTmPdTSoIf8EwK43wcYOoHQCQS5A6GvUJAbGLT7Y3ACH83P3/bbxiO1lcpUvdP8y8Y1mUZD0HvNH0DsBMYkjDaXlyz+MH/c2AR+bwJrbEy0MT1lU0nRZ8sXRWjDCTzkLREDyDZljE8aJy+ewGqM8RuvT9PHxQnMKzeLAbzyYrbywEM8dbrInOzMIeZgDYIAsGepKcnBhr/bf3xy4t0GCiNBAIZh3G43hQycEF6PlzOi0xUECDJ8e4dt+1+7vlq9dtHSlQGZt1UyDJIjRrIMVQD+3V399tyCNWtLd/2391jDyYBarK0YI3JB9SwvEENPQPQBKnfu+fqbYmeXy5g+cV7+rOVL3lOgJQtm571sGhahBV6Byv1mygBXrl7/rngzxN76U9Hf5h+Lvlz6SeE8BfpixcJfN6yur6qIH6HHGMMPEmLyijLA/rrDN3tuTjGmTc3N4s0ny/ikfnjBwnd8LtjX8jQyAHi8h5gs5y+BLXViErRUlOYLhQXrR5QBbDY71B0TEwUtFcXFxfrjCPyUKQP4kw26uFuR6zipes4gJH33DGRQH6B1PbLMQRdXkOr8x8gyF3l7AiWKd9QHcFSLV8AzCyfmPMBj5zOpD9Bv48tLzaY+ALVS+QOpDxA9hT+ziBWHoRiTyDx3SsMdqNIf+y1K+hklriPVs+tRyg6kIb0Rqw+Aw1HkBBRlJJXOgDTR5FupPgB5LYpWhgCktq3Z1lR2urS48XtCbWha9791t1TUgXnVT+Bg24Guvq6BhFK9fqa/uaPJ6mqRWuifVx3A2dfpTyXn4iJmVh1ATtlK1qoOYBjxvNy6osKiE2OTCL1UB5g2+rUZY2aZRr5AqJeenvr+cwvCNaQPIVUHgI1MHj7BNDKHUManMrUaLXgR6l4AEJaibNkjDdDR4VC2K4jj1nfunLOiorOsjFTl5T21tZwAEl2xEzhz9oKEN8F0b0MD43IRLLyzxOPps1i87e13xhJXMYBNW8zd3aT/mwrl8TqUHKPHbhcKOMguBmC9fKV0y++DHB60oRgA1FrxZ2XezHd/KNlcU3fo6PGTkrI7nODF1RPx8dwhYT9s1CjClRIAEMXu6Pxj+z+ffl60eNlKSZ1oPAUuXEXm5g7LyorIyCDV5Mm66dOxTscNItKXBhBxJpnS6PVag4G0euCcNCksQcY7RcoA8DgfqLweD7RU5AmEEng+ShkAIYwQsrZeg5aKWqxtEIeBPwFRB2BzVdUcvNFO53nWVvMOtnKBJ7swRRkAsy8jUJer+805y6pq6u1DbkqQkkS9ve7G5rMfFKyqq28QebsBoSgDQETEvk9hWi63zS9clZ7z1jNprypQcuaMmbMLq/fVs68EEYJ9QQIf+gCYTQcQkBr2jv1GCaSWMMO3xucPxWORpfQBbifD2McBl9tj+S24YvYj4akWgERaetMhAHp7qSxS6ASU7Rs9r9AJ0NtLZZHu+wkoK3vA6xYAAAD//y28/2kAAAAGSURBVAMAutqSn2d0EzsAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="claude:search" content="2つのExcel（xlsx）やCSVの表をブラウザで読み込み、案件番号などのキー列で行を合わせて、変わったセル・増えた行・なくなった行を色分けで示す差分比較ツール。先月版と今月版の見込み表の比較、システムのCSVと手元のExcelの突合、転記ミスの確認に使える。合計の差がどの行から来たかの内訳、変更一覧のCSV・色付きExcelの書き出し、報告用の文の作成。外部と通信しないオフラインツール。">
+<style>
+/* VOICE: 落ち着いた事務の道具。結論（何件変わったか）を先に。
+   IDEA: 2枚の表を重ねて、ちがう所にだけ色の付せんを貼る。
+   PICTURE: 黄＝変わったセル、緑＝増えた行、赤の取り消し線＝なくなった行。
+   COLOUR: 紺の帯 + 白い紙 + 差分の3色（黄・緑・赤）。TYPE: OSの日本語ゴシック、数字は等幅。
+   LAYOUT: 上から ①落とす → ②合わせ方（ふだんは1行）→ ③結果。 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#0f141c);--card:light-dark(#ffffff,#171e29);--ink:light-dark(#152033,#e6ebf2);--sub:light-dark(#5b6676,#9aa6b6);--line:light-dark(#d8dee7,#2a3443);--pri:light-dark(#2f6fed,#79a6ff);--top:#1d2b44;
+  --chg:light-dark(#fff1a6,#5a4c0c);--chgL:light-dark(#d9b400,#c9a520);--add:light-dark(#d6f2cf,#1c4721);--addL:light-dark(#3f9b3a,#5cc45a);--del:light-dark(#f9d2d2,#5a2020);--delL:light-dark(#c63b3b,#ff7b7b);--same:light-dark(#eef1f5,#1d2532)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{font-size:15px;min-height:42px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+button.s,.btn.s{min-height:34px;padding:4px 11px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+select,input[type=text],input[type=number],input:not([type]),textarea{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--card);color:var(--ink);min-height:40px;font-size:16px;max-width:100%}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--pri);flex:none;margin:0}
+.sub{color:var(--sub);font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--top);color:#e9eef6}
+.bar{max-width:1240px;margin:0 auto;padding:12px max(3vw,14px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto}
+.logo svg{width:30px;height:30px;flex:none}
+.lock{font-size:12.5px;border:1px solid #3b4d6d;border-radius:99px;padding:3px 11px;white-space:nowrap}
+.lock .lt{margin-left:4px}
+@media(max-width:640px){.lock .lt{display:none}.lock{padding:3px 8px}}
+.hero{max-width:1240px;margin:0 auto;padding:8px max(3vw,14px) 26px}
+.hero h1{font-size:clamp(22px,3.2vw,32px);margin:6px 0 8px}
+.hero p{margin:0 0 14px;max-width:72ch;color:#c7d1e0}
+.drops{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+@media(max-width:760px){.drops{grid-template-columns:minmax(0,1fr)}.vs{justify-self:center}}
+.drop{border:2px dashed #4a6189;border-radius:14px;padding:16px;background:#22324f;display:grid;gap:8px;align-content:start}
+.drop.on{border-color:#ffd23f;background:#283a5c}
+.drop.ok{border-style:solid;border-color:#5f7db0}
+.drop h2{font-size:16px;display:flex;align-items:center;gap:8px}
+.tagA,.tagB{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:7px;font-size:14px;font-weight:800}
+.tagA{background:#e9eef6;color:#1d2b44}.tagB{background:#ffd23f;color:#1d2b44}
+.drop .fname{font-weight:700;word-break:break-all}
+.drop .sub{color:#aebbd0}
+.drop button{background:#e9eef6;color:#1d2b44;border-color:#e9eef6}
+.drop button.ghost{background:transparent;color:#e9eef6;border-color:#5f7db0}
+.drop textarea{width:100%;min-height:110px;font-size:13px;background:#16233a;color:#e9eef6;border-color:#4a6189}
+.vs{align-self:center;display:grid;gap:6px;justify-items:center}
+.vs button{background:transparent;color:#e9eef6;border-color:#5f7db0}
+.demo{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo .sub{color:#aebbd0}
+.demo button{background:transparent;color:#e9eef6;border-color:#5f7db0}
+#err{color:#ffb4a8;font-weight:600;min-height:1.4em;margin-top:8px}
+main{max-width:1240px;margin:0 auto;padding:22px max(3vw,14px) 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,24px);margin-bottom:18px}
+.card>h2{font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-size:15px;font-weight:700;flex:none}
+.sumline{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.sumline>div{font-size:14.5px}
+.sumline b{font-weight:700}
+.warnL{color:var(--delL);font-weight:600}
+.okL{color:var(--addL);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fl{display:grid;gap:4px;font-size:13.5px;color:var(--sub);margin-bottom:10px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.box h3{font-size:15px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}.checks label{display:flex;gap:7px;align-items:center;min-height:32px;font-size:14.5px}
+.vchecks{display:grid;gap:2px}.vchecks label{display:flex;gap:8px;align-items:flex-start;min-height:32px;font-size:14.5px;padding-top:4px}
+.vchecks label input{margin-top:3px}
+.pill{font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+.pill.rec{border-color:var(--pri);color:var(--pri)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12.5px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.maptbl select{min-height:36px;font-size:14px;padding:3px 6px;max-width:260px}
+.maptbl td{vertical-align:middle}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}.tile .tv{font-size:24px}}
+@media(max-width:600px){.list thead{display:none}.list tr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 10px;border-bottom:1px solid var(--line)}.list td{border:0;padding:0;max-width:none}.list td[data-l]::before{content:attr(data-l)'：';color:var(--sub);font-size:12px}.list td.k{grid-column:1}.list td.key{grid-column:2;font-weight:700}.list td.col,.list td.v,.list td.n{grid-column:1/-1;text-align:left}}
+.tile{border-radius:12px;padding:12px 14px;border:1px solid var(--line);display:grid;gap:2px}
+.tile .tv{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .tl{font-size:13px;color:var(--sub)}
+.tile.chg{background:var(--chg);border-color:var(--chgL)}.tile.add{background:var(--add);border-color:var(--addL)}.tile.del{background:var(--del);border-color:var(--delL)}.tile.same{background:var(--same)}
+.tile button{justify-self:start;margin-top:4px}
+.headline{font-size:clamp(18px,2.2vw,23px);font-weight:700;margin:0 0 10px}
+.notes{margin:0 0 10px;padding-left:1.2em;font-size:14px}.notes li{margin:2px 0}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:6px 0 12px;overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--sub);font-weight:600;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pri)}
+.kind{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.kind.chg{background:var(--chg)}.kind.add{background:var(--add)}.kind.del{background:var(--del)}
+.list td.v{max-width:260px;word-break:break-word}
+.list td.old{color:var(--sub)}
+.up{color:var(--addL)}.dn{color:var(--delL)}
+.grid{font-size:13px;width:auto;min-width:100%}
+.grid th,.grid td{border:1px solid var(--line);padding:3px 8px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.grid thead th{position:sticky;top:0;background:var(--card);z-index:1}
+.grid thead th.cadd{background:var(--add)}.grid thead th.cdel{background:var(--del)}
+.grid td.rn{color:var(--sub);font-size:12px;text-align:right}
+.grid tr.add td{background:var(--add)}
+.grid tr.del td{background:var(--del);text-decoration:line-through;color:var(--sub)}
+.grid tr.del td.rn,.grid tr.add td.rn{text-decoration:none}
+.grid td.c{background:var(--chg);outline:2px solid var(--chgL);outline-offset:-2px;font-weight:600}
+.grid td.c small{display:block;font-weight:400;color:var(--sub);text-decoration:line-through;font-size:11.5px}
+.gwrap{max-height:560px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.bars{display:grid;gap:4px}
+.brow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 9em;gap:10px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.brow .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .why{display:block;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btrack{position:relative;height:16px}
+.btrack .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--sub)}
+.btrack span{position:absolute;top:0;bottom:0;border-radius:3px}
+.btrack span.p{left:50%;background:var(--addL)}.btrack span.m{right:50%;background:var(--delL)}
+@media(max-width:640px){.brow{grid-template-columns:minmax(0,1fr) 7.5em}.btrack{grid-column:1/-1;grid-row:2}}
+.sumtbl td,.sumtbl th{font-size:14.5px}
+.exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:60;font-size:14px;max-width:92vw}
+.pro{border:2px solid var(--pri)}
+.pro ul{margin:8px 0 0;padding-left:1.2em}.pro li{margin:3px 0}
+.ptag{display:inline-block;background:var(--pri);color:#fff;border-radius:6px;padding:1px 9px;font-size:12.5px}
+footer{max-width:1240px;margin:0 auto;padding:6px max(3vw,14px) 40px;font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px 16px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;z-index:70;padding:16px}
+.modal>div{background:var(--card);color:var(--ink);border-radius:12px;max-width:640px;width:100%;max-height:86vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.modal .mh{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.modal .mb{padding:12px 16px;overflow:auto}
+.modal .mf{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.modal textarea{width:100%;min-height:240px;font-size:14px;font-family:inherit}
+</style>
+
+<header class="top">
+  <div class="bar">
+    <div class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="3" width="15" height="20" rx="2.5" fill="#e9eef6"/><rect x="12" y="7" width="15" height="20" rx="2.5" fill="#fff" stroke="#1d2b44" stroke-width="1.2"/><rect x="14.5" y="10.5" width="10" height="3" rx="1" fill="#ffd23f"/><rect x="14.5" y="15.5" width="10" height="3" rx="1" fill="#8fd18a"/><rect x="14.5" y="20.5" width="10" height="3" rx="1" fill="#f19b9b"/></svg>表のちがい探し</div>
+    <span class="lock" title="このページは外部と通信しません。ファイルはブラウザの中だけで比べます">🔒<span class="lt">外部通信なし・ファイルはブラウザの中だけで比べます</span></span>
+  </div>
+  <div class="hero">
+    <h1>2つの表を落とすだけで、「変わった所」に色がつく</h1>
+    <p>先月版と今月版の見込み表、システムのCSVと手元のExcelなど。行の順番が変わっていても、案件番号などで行を合わせて、<b>どの行の・どの値が・いくら変わったか</b>を示します。</p>
+    <div class="drops">
+      <div class="drop" id="dropA" data-side="A">
+        <h2><span class="tagA">前</span>基準にする表<span class="sub">（先月版・システムの出力など）</span></h2>
+        <div id="infoA" class="sub">.xlsx / .xlsm / .csv をここにドラッグ</div>
+        <div class="row"><button type="button" data-act="pick" data-side="A">ファイルを選ぶ</button><button type="button" class="ghost" data-act="pasteToggle" data-side="A">表を貼り付ける</button></div>
+        <div id="pasteA" hidden><textarea id="pasteTA" placeholder="Excelで見出しを含めて範囲をコピーし、ここに貼り付け（Ctrl+V / ⌘+V）"></textarea><div class="row" style="margin-top:6px"><button type="button" data-act="pasteGo" data-side="A">この表を使う</button></div></div>
+      </div>
+      <div class="vs"><button type="button" class="s" data-act="swap" title="前と後を入れ替える">⇄ 入れ替え</button></div>
+      <div class="drop" id="dropB" data-side="B">
+        <h2><span class="tagB">後</span>比べる表<span class="sub">（今月版・手元のExcelなど）</span></h2>
+        <div id="infoB" class="sub">.xlsx / .xlsm / .csv をここにドラッグ</div>
+        <div class="row"><button type="button" data-act="pick" data-side="B">ファイルを選ぶ</button><button type="button" class="ghost" data-act="pasteToggle" data-side="B">表を貼り付ける</button></div>
+        <div id="pasteB" hidden><textarea id="pasteTB" placeholder="Excelで見出しを含めて範囲をコピーし、ここに貼り付け（Ctrl+V / ⌘+V）"></textarea><div class="row" style="margin-top:6px"><button type="button" data-act="pasteGo" data-side="B">この表を使う</button></div></div>
+      </div>
+    </div>
+    <div class="demo"><span class="sub">ファイルがなくても試せます（架空のデータ）：</span><button type="button" class="s" data-act="demo" data-demo="sales">売上見込み（先月版と今月版）</button><button type="button" class="s" data-act="demo" data-demo="bill">請求明細（システムと手入力）</button><button type="button" class="s" data-act="clear">最初からやり直す</button></div>
+    <div id="err" role="status"></div>
+  </div>
+</header>
+<input type="file" id="fileIn" hidden accept=".xlsx,.xlsm,.xltx,.xltm,.csv,.tsv,.txt,.xls,.xlsb">
+
+<main id="main" hidden>
+  <section class="card" id="secHow">
+    <h2><span class="no">2</span>合わせ方<button type="button" class="s" data-act="howToggle" id="howBtn" style="margin-left:auto">変える</button></h2>
+    <div class="sumline" id="howSum"></div>
+    <div id="howDet" hidden style="margin-top:14px"></div>
+  </section>
+  <section class="card" id="secRes">
+    <h2><span class="no">3</span>結果</h2>
+    <p class="headline" id="headline"></p>
+    <div class="tiles" id="tiles"></div>
+    <ul class="notes" id="resNotes"></ul>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" data-tab="list" aria-selected="true">変更一覧</button>
+      <button type="button" role="tab" data-tab="grid" aria-selected="false">表で見る</button>
+      <button type="button" role="tab" data-tab="sum" aria-selected="false">合計の差の内訳</button>
+    </nav>
+    <div id="tabBody"></div>
+    <div class="exp">
+      <button type="button" class="pri" data-act="copyReport">報告用の文をコピー</button>
+      <button type="button" data-act="xlsx">Excelで保存（色付き）</button>
+      <button type="button" data-act="csv">変更一覧をCSVで保存</button>
+      <span class="sub">書き出しは、いま比べている内容（合わせ方の設定どおり）で作ります。</span>
+    </div>
+  </section>
+</main>
+
+<section style="max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)"><div class="card pro">
+  <h2 style="font-size:18px;margin-bottom:4px">高機能版 <span class="ptag">準備中</span></h2>
+  <ul>
+    <li><b>比べ方の「型」を保存</b>：キー・列の組み合わせ・ルールに名前を付けて保存。次の月は落とすだけで同じ比べ方。チームで共有も</li>
+    <li><b>3つ以上の版を並べる</b>：1月→2月→3月の見込みで、案件ごとに何度・どう変わったか</li>
+    <li><b>形の違う表の突き合わせ</b>：明細を集計してから合わせる（請求明細の取引先別合計 ↔ 会計の残高）、1対多の照合</li>
+    <li><b>転記の確認</b>：申請書・見積書の決まったセルを、元の一覧の行と照らし合わせる</li>
+    <li><b>変更点の説明をAIに頼む指示文</b>（伏せ字つき）：会議用の「変更点まとめ」の下書き</li>
+  </ul>
+  <p id="promo" class="sub" style="margin:8px 0 0"></p>
+</div></section>
+<footer><span id="ver"></span><span>個人・社内での利用は無料です。業務データの扱いは各社のルールに従ってください。</span><span>Excel は Microsoft の製品です。この作品は Microsoft とは関係のない個人の作品です。</span></footer>
+<div id="toast" class="toast" hidden role="status"></div>
+<div id="modalRoot"></div>
+
+<script>
+const PROMO = { url: '', label: '高機能版はこちら' };
+const VERSION = '1.0.0';
+{
+'use strict';
+/* =========================================================
+   基本
+   ========================================================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIMIT=100000;   // 読み込む行数の上限（各シート）
+const MAXCOL=150;     // 読み込む列数の上限
+const VIEWMAX=1500;   // 「表で見る」に並べる行数の上限
+const LISTMAX=3000;   // 「変更一覧」に並べる行数の上限
+const PREF_KEY='hyo-chigai:v1';
+
+/* ---------- セル番地 ---------- */
+const colL=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-m-1)/26)}return s};
+const colN=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n-1};
+const refRC=r=>{const m=/^\$?([A-Z]{1,3})\$?(\d+)$/.exec(String(r).trim());return m?{c:colN(m[1]),r:+m[2]-1}:null};
+const rng=s=>{const p=String(s).replace(/^.*!/,'').split(':'),A=refRC(p[0]),B=p[1]?refRC(p[1]):A;return A&&B?{r0:Math.min(A.r,B.r),c0:Math.min(A.c,B.c),r1:Math.max(A.r,B.r),c1:Math.max(A.c,B.c)}:null};
+
+/* ---------- ZIP（ブラウザ標準の展開機能だけで読む） ---------- */
+async function openZip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),dec=new TextDecoder();let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('NOTZIP');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const ent={};
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    ent[dec.decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
+  const bytes=async name=>{const x=ent[name];if(!x)return null;const s=x.off+30+dv.getUint16(x.off+26,true)+dv.getUint16(x.off+28,true);const raw=u8.slice(s,s+x.cs);
+    if(x.m===0)return raw;if(typeof DecompressionStream==='undefined')throw new Error('OLDBROWSER');return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
+  return{has:n=>!!ent[n],bytes,text:async n=>{const b=await bytes(n);return b?dec.decode(b):null}};
+}
+const xml=t=>new DOMParser().parseFromString(t,'application/xml').documentElement;
+const kids=(el,n)=>el?[...el.children].filter(c=>c.localName===n):[], kid=(el,n)=>kids(el,n)[0]||null;
+const rA=(el,l)=>el?[...el.attributes].find(a=>a.localName===l&&(a.namespaceURI||'').includes('relationships'))?.value:null;
+const dirOf=p=>p.slice(0,p.lastIndexOf('/')+1);
+const resolveP=(b,t)=>{if(t.startsWith('/'))return t.slice(1);const o=[];for(const s of (dirOf(b)+t).split('/')){if(s==='..')o.pop();else if(s!=='.')o.push(s)}return o.join('/')};
+async function rels(z,part){const t=await z.text(dirOf(part)+'_rels/'+part.slice(part.lastIndexOf('/')+1)+'.rels');const m={};if(!t)return m;
+  for(const r of kids(xml(t),'Relationship'))m[r.getAttribute('Id')]={type:r.getAttribute('Type')||'',target:r.getAttribute('TargetMode')==='External'?null:resolveP(part,r.getAttribute('Target'))};return m}
+
+/* ---------- 表示形式 ---------- */
+const DATE_IDS=new Set([14,15,16,17,22,27,28,29,30,31,34,35,36,50,51,52,53,54,55,56,57,58]);
+const TIME_IDS=new Set([18,19,20,21,32,33,45,46,47]);
+const BUILTIN={9:'0%',10:'0.00%',5:'¥#,##0',6:'¥#,##0',7:'¥#,##0.00',8:'¥#,##0.00'};
+function fmtKind(id,code){
+  if(DATE_IDS.has(id))return'd';if(TIME_IDS.has(id))return't';code=code||BUILTIN[id]||'';if(!code||/^general$/i.test(code)||code==='@')return'';
+  const c=code.replace(/"[^"]*"/g,'').replace(/\\./g,'').replace(/\[(?![hms]+\])[^\]]*\]/gi,'').replace(/E[+-]/g,'');
+  if(/%/.test(c))return'p';
+  const dt=/[ydge]/i.test(c)||(/m/i.test(c)&&!/[hs]/i.test(c)&&!/[#0]/.test(c)),tm=/[hs]/i.test(c)||/\[[hms]+\]/i.test(code);
+  if(dt)return'd';if(tm)return't';return''}
+
+/* ---------- 日付 ---------- */
+const serial2date=s=>new Date(Date.UTC(1899,11,30)+Math.round(s*86400000));
+const date2serial=(y,m,d)=>(Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000;
+const DATE_RE=/^\s*(\d{4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})\s*日?\s*$/;
+const TIME_RE=/^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/;
+const z2h=s=>String(s).replace(/[０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0));
+function parseDateText(s){const m=DATE_RE.exec(z2h(s));if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return null;return{y,m:mo,d}}
+
+/* ---------- xlsx ---------- */
+async function parseXlsx(buf,fileName){
+  let z;try{z=await openZip(buf)}catch(e){throw new Error(e.message==='OLDBROWSER'?'OLDBROWSER':'NOTZIP')}
+  if(z.has('xl/workbook.bin'))throw new Error('XLSB');
+  const wt=await z.text('xl/workbook.xml');if(!wt)throw new Error('NOTXL');
+  const wb=xml(wt),wr=await rels(z,'xl/workbook.xml'),pr=kid(wb,'workbookPr'),d1904=/^(1|true)$/.test(pr?.getAttribute('date1904')||'');
+  const sst=[];const st=await z.text('xl/sharedStrings.xml');
+  if(st)for(const si of kids(xml(st),'si')){let s='';for(const ch of si.children){if(ch.localName==='t')s+=ch.textContent;else if(ch.localName==='r')s+=kid(ch,'t')?.textContent||''}sst.push(s)}
+  const fmts=[];const sy=await z.text('xl/styles.xml');
+  if(sy){const S_=xml(sy),codes={};for(const f of kids(kid(S_,'numFmts'),'numFmt'))codes[f.getAttribute('numFmtId')]=f.getAttribute('formatCode');
+    for(const xf of kids(kid(S_,'cellXfs'),'xf')){const id=+(xf.getAttribute('numFmtId')||0);fmts.push({id,k:fmtKind(id,codes[id])})}}
+  const sheets=[];
+  for(const s of kids(kid(wb,'sheets'),'sheet')){const r=wr[rA(s,'id')];if(!r||!r.target||!/\/worksheet$/.test(r.type))continue;
+    const t=await z.text(r.target);if(!t)continue;
+    const sh=parseSheet(xml(t),sst,fmts,d1904);sh.name=s.getAttribute('name');sh.state=s.getAttribute('state')||'visible';sheets.push(sh)}
+  if(!sheets.length)throw new Error('NOSHEET');
+  return{fileName,source:'xlsx',sheets}}
+function parseSheet(x,sst,fmts,d1904){
+  const rows=[];let maxR=-1,maxC=-1,rr=-1,cut=false;
+  for(const row of kids(kid(x,'sheetData'),'row')){rr=row.getAttribute('r')?+row.getAttribute('r')-1:rr+1;if(rr>=LIMIT){cut=true;break}let cc=-1;
+    for(const c of kids(row,'c')){const ref=c.getAttribute('r');cc=ref?colN(ref.replace(/\d+/g,'')):cc+1;if(cc>=MAXCOL)continue;
+      const t=c.getAttribute('t')||'n',v=kid(c,'v')?.textContent,f=!!kid(c,'f');let cell=null;
+      if(t==='s')cell={v:sst[+v]??'',t:'s'};
+      else if(t==='inlineStr')cell={v:[...(kid(c,'is')?.getElementsByTagNameNS('*','t')||[])].map(e=>e.textContent).join(''),t:'s'};
+      else if(t==='str')cell={v:v??'',t:'s'};
+      else if(t==='b')cell={v:v==='1',t:'b'};
+      else if(t==='e')cell={v:v||'#ERR',t:'e'};
+      else if(t==='d'){const D=new Date(v);cell=isNaN(D)?{v:v,t:'s'}:{v:date2serial(D.getFullYear(),D.getMonth()+1,D.getDate()),t:'d'}}
+      else if(v!=null&&v!==''){const fm=fmts[+(c.getAttribute('s')||0)]||{k:''};let n=+v;
+        if(fm.k==='d'){if(d1904)n+=1462;cell=n<1?{v:n,t:'tm'}:{v:n,t:'d'}}
+        else if(fm.k==='t')cell={v:n,t:'tm'};
+        else cell={v:n,t:'n',k:fm.k}}
+      if(!cell&&f)cell={v:'',t:'s',nocache:1};
+      if(!cell||(cell.t==='s'&&cell.v===''&&!f))continue;
+      if(f)cell.f=1;
+      if(rr>maxR)maxR=rr;if(cc>maxC)maxC=cc;
+      (rows[rr]||(rows[rr]=[]))[cc]=cell}}
+  const merges=kids(kid(x,'mergeCells'),'mergeCell').map(m=>rng(m.getAttribute('ref'))).filter(Boolean);
+  return{rows,maxR,maxC,merges,cut}}
+
+/* ---------- CSV・貼り付け ---------- */
+function decodeText(buf){const u=new Uint8Array(buf);if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u.subarray(2));try{return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^﻿/,'')}catch(e){return new TextDecoder('shift_jis').decode(u)}}
+function parseDelim(text){
+  text=text.replace(/\r\n?/g,'\n');const first=text.split('\n',1)[0];const d=first.includes('\t')&&(first.match(/\t/g)||[]).length>=(first.match(/,/g)||[]).length?'\t':',';
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"'&&f==='')q=true;else if(ch===d){row.push(f);f=''}else if(ch==='\n'){row.push(f);out.push(row);row=[];f=''}else f+=ch}
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  while(out.length&&out[out.length-1].every(v=>v===''))out.pop();return out}
+const NUM_RE=/^\s*[-+]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?\s*$/;
+function textCell(s){if(s==null)return null;const raw=String(s);if(raw.trim()==='')return null;const t=raw.trim();
+  if(/^0\d+$/.test(t))return{v:raw,t:'s'};
+  if(NUM_RE.test(t))return{v:+t.replace(/,/g,''),t:'n',txt:1};
+  if(/^\s*[-+]?\d+(\.\d+)?%\s*$/.test(t))return{v:parseFloat(t)/100,t:'n',k:'p',txt:1};
+  if(/^\s*[¥￥]\s*[\d,]+\s*$/.test(t))return{v:+t.replace(/[^\d]/g,''),t:'n',k:'c',txt:1};
+  const d=parseDateText(t);if(d&&/^[\d\/\-.年月日\s]+$/.test(t))return{v:date2serial(d.y,d.m,d.d),t:'d',txt:1,raw:t};
+  const tm=TIME_RE.exec(t);if(tm)return{v:(+tm[1]*60+ +tm[2])/1440,t:'tm',txt:1};
+  return{v:raw,t:'s'}}
+function textBook(grid,fileName,source,sheetName){
+  const rows=[];let maxR=-1,maxC=-1;
+  grid.slice(0,LIMIT).forEach((r,i)=>{r.slice(0,MAXCOL).forEach((v,j)=>{const c=textCell(v);if(!c)return;(rows[i]||(rows[i]=[]))[j]=c;if(i>maxR)maxR=i;if(j>maxC)maxC=j})});
+  return{fileName,source,sheets:[{name:sheetName,rows,maxR,maxC,merges:[],cut:grid.length>LIMIT,state:'visible'}]}}
+
+/* ---------- セルの値 ---------- */
+const isEmpty=x=>x==null||(x.t==='s'&&String(x.v).trim()==='');
+function disp(c){if(!c)return'';if(c.t==='d'){if(c.raw)return c.raw;const D=serial2date(c.v);return`${D.getUTCFullYear()}/${D.getUTCMonth()+1}/${D.getUTCDate()}`}
+  if(c.t==='tm'){const m=Math.round((c.v%1)*1440);return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`}
+  if(c.t==='n'){if(c.k==='p')return(Math.round(c.v*1000)/10)+'%';return Number.isInteger(c.v)?c.v.toLocaleString('ja-JP'):(+c.v.toFixed(6)).toLocaleString('ja-JP',{maximumFractionDigits:6})}
+  if(c.t==='b')return c.v?'TRUE':'FALSE';return String(c.v)}
+const fmtNum=v=>(Number.isInteger(v)?v:+v.toFixed(4)).toLocaleString('ja-JP',{maximumFractionDigits:4});
+const signed=v=>(v>0?'+':v<0?'−':'±')+fmtNum(Math.abs(v));
+
+/* ---------- 見出しの行 ---------- */
+function detectHeader(sh){
+  const ne=r=>{const R=sh.rows[r];if(!R)return[0,0];let n=0,s=0;for(const c of R)if(!isEmpty(c)){n++;if(c.t==='s')s++}return[n,s]};
+  let best=-1,bn=0;const lim=Math.min(29,sh.maxR);
+  for(let r=0;r<=lim;r++){const[n,s]=ne(r),[nn]=ne(r+1),[n2]=ne(r+2);if(n>=2&&s/n>=.7&&Math.max(nn,n2)>=Math.max(1,n*.5)&&n>bn){best=r;bn=n}}
+  if(best<0)for(let r=0;r<=lim;r++)if(ne(r)[0]>=1){best=r;break}
+  return Math.max(0,best)}
+
+/* =========================================================
+   状態
+   ========================================================= */
+const S={A:null,B:null,tA:null,tB:null,map:[],keys:[],mode:'key',auto:{},res:null,tab:'list',how:false,
+  filt:{chg:true,add:true,del:true,col:''},onlyChg:true,sumCol:null,sortBy:'order'};
+const R={fmt:true,corp:true,cas:true,zero:false,tol:0};
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');if(p&&p.R)for(const k of Object.keys(R))if(typeof p.R[k]===typeof R[k])R[k]=p.R[k]}catch(e){}
+const savePref=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify({R}))}catch(e){}};
+
+/* ---------- 表を取り出す ---------- */
+const normName=s=>String(s).normalize('NFKC').replace(/\s/g,'').toLowerCase();
+const normName2=s=>normName(s).replace(/[(\[【〔][^)\]】〕]*[)\]】〕]/g,'');
+function buildTable(sd){
+  const sh=sd.book.sheets[sd.si];const hdr=sd.hdr[sd.si]!=null?sd.hdr[sd.si]:detectHeader(sh);
+  const cell=(r,c)=>sh.rows[r]?.[c];
+  let c0=Infinity,c1=-1;(sh.rows[hdr]||[]).forEach((x,i)=>{if(!isEmpty(x)){c0=Math.min(c0,i);c1=Math.max(c1,i)}});
+  if(c1<0){c0=0;c1=Math.max(0,sh.maxC)}
+  for(let r=hdr+1;r<=Math.min(hdr+200,sh.maxR);r++){const Rw=sh.rows[r]||[];for(let c=c1+1;c<=Math.min(sh.maxC,c1+3);c++)if(!isEmpty(Rw[c]))c1=c;for(let c=c0-1;c>=Math.max(0,c0-2);c--)if(!isEmpty(Rw[c]))c0=c}
+  /* 結合セルは左上の値で埋める */
+  const mm=new Map();let mcount=0;
+  for(const m of sh.merges){if(m.r1<=hdr)continue;const area=(m.r1-m.r0+1)*(m.c1-m.c0+1);if(mcount+area>300000)break;mcount+=area;
+    for(let r=Math.max(m.r0,hdr+1);r<=m.r1;r++)for(let c=m.c0;c<=m.c1;c++)if(r!==m.r0||c!==m.c0)mm.set(r*1000+c,[m.r0,m.c0])}
+  const get=(r,c)=>{let x=cell(r,c);if(isEmpty(x)&&mm.size){const s=mm.get(r*1000+c);if(s)x=cell(s[0],s[1])}return x};
+  const cols=[],used={};
+  for(let c=c0;c<=c1;c++){let name=String(disp(cell(hdr,c))).trim().replace(/\s+/g,' ')||`(見出しなし・${colL(c)}列)`;if(used[name])name+=`(${colL(c)}列)`;used[name]=1;cols.push({c,letter:colL(c),name,n1:normName(name),n2:normName2(name)})}
+  const rows=[];let run=0,other=null,nocache=0;
+  for(let r=hdr+1;r<=sh.maxR;r++){const cells=cols.map(k=>get(r,k.c));const any=cells.some(x=>!isEmpty(x));
+    if(!any){run++;continue}
+    if(run>=3&&rows.length){other=r;break}
+    run=0;cells.forEach(x=>{if(x&&x.nocache)nocache++});rows.push({r,cells})}
+  let title='';for(let r=0;r<hdr;r++){const Rw=sh.rows[r];if(Rw)for(const x of Rw)if(!isEmpty(x)){title=String(disp(x)).slice(0,40);break}if(title)break}
+  return{sheetName:sh.name,hdr,cols,rows,title,other,nocache,cut:sh.cut,merged:mm.size>0}}
+
+/* ---------- 値の比べ方 ---------- */
+function normText(v){let s=String(v);if(R.fmt)s=s.normalize('NFKC').trim().replace(/\s+/g,' ');if(R.corp)s=s.replace(/㈱|（株）|\(株\)/g,'株式会社').replace(/㈲|（有）|\(有\)/g,'有限会社');if(R.cas)s=s.toLowerCase();return s}
+function numOf(x){if(!x)return null;if(x.t==='n')return x.v;if(x.t==='s'&&R.fmt){const s=String(x.v).normalize('NFKC').trim().replace(/[,¥円\s]/g,'');if(/^[-+]?\d+(\.\d+)?$/.test(s))return+s}return null}
+function dayOf(x){if(!x)return null;if(x.t==='d')return Math.floor(x.v);if(x.t==='s'&&R.fmt){const d=parseDateText(x.v);if(d)return date2serial(d.y,d.m,d.d)}return null}
+const isZero=x=>{const n=numOf(x);return n===0};
+function same(a,b){const ea=isEmpty(a),eb=isEmpty(b);if(ea&&eb)return true;
+  if(R.zero&&((ea&&isZero(b))||(eb&&isZero(a))))return true;if(ea||eb)return false;
+  const na=numOf(a),nb=numOf(b);if(na!=null&&nb!=null)return Math.abs(na-nb)<=Math.abs(+R.tol||0)+1e-9;
+  const da=dayOf(a),db=dayOf(b);if(da!=null&&db!=null)return da===db;
+  if(a.t==='tm'&&b.t==='tm')return Math.round(a.v*1440)===Math.round(b.v*1440);
+  return normText(a.t==='s'?a.v:disp(a))===normText(b.t==='s'?b.v:disp(b))}
+function keyPart(x){if(isEmpty(x))return'';if(x.t==='n')return String(+x.v);const d=dayOf(x);if(d!=null)return'd'+d;return String(x.t==='s'?x.v:disp(x)).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()}
+const numDiff=(a,b)=>{const na=isEmpty(a)?0:numOf(a),nb=isEmpty(b)?0:numOf(b);return na!=null&&nb!=null?nb-na:null};
+
+/* ---------- 列の組み合わせ ---------- */
+function autoMap(){
+  const A=S.tA,B=S.tB,used=new Set(),map=[];let matched=0;
+  B.cols.forEach((bc,bi)=>{let ai=A.cols.findIndex((ac,i)=>!used.has(i)&&ac.n1===bc.n1);if(ai<0)ai=A.cols.findIndex((ac,i)=>!used.has(i)&&ac.n2&&ac.n2===bc.n2);
+    if(ai>=0){used.add(ai);matched++;map.push({a:ai,b:bi,cmp:true})}else map.push({a:null,b:bi,cmp:false})});
+  S.mapByPos=false;
+  if(!matched&&A.cols.length===B.cols.length){S.mapByPos=true;S.map=B.cols.map((_,i)=>({a:i,b:i,cmp:true}));return}
+  A.cols.forEach((ac,ai)=>{if(!used.has(ai))map.push({a:ai,b:null,cmp:false})});
+  S.map=map}
+function setMapA(bi,ai){/* 後の列 bi に、前の列 ai を組み合わせる（ai=null は組まない） */
+  const keep={};for(const m of S.map)if(m.b!=null)keep[m.b]={a:m.a,cmp:m.cmp};
+  for(const k of Object.keys(keep))if(ai!=null&&keep[k].a===ai&&+k!==bi)keep[k]={a:null,cmp:false};
+  keep[bi]={a:ai,cmp:ai!=null};
+  const used=new Set(Object.values(keep).map(x=>x.a).filter(x=>x!=null));
+  S.map=[...S.tB.cols.map((_,b)=>({a:keep[b]?.a??null,b,cmp:!!(keep[b]&&keep[b].a!=null&&keep[b].cmp)})),...S.tA.cols.map((_,a)=>a).filter(a=>!used.has(a)).map(a=>({a,b:null,cmp:false}))];
+  S.keys=S.keys.filter(b=>S.map.find(m=>m.b===b)?.a!=null)}
+const pairOfB=b=>S.map.find(m=>m.b===b);
+const MONEY_RE=/金額|売上|価格|単価|費用|額|円|料|代|経費|予算|実績|粗利|利益|コスト|合計|小計|残高/;
+const KEY_RE=/番号|コード|ｺｰﾄﾞ|code|id$|^id|no\.?$|ｎｏ|ＮＯ|#|伝票|案件|注文|受注|社員|品番|型番|管理/i;
+function colStats(t,ci){let n=0,num=0,dec=0,dt=0;const set=new Set();let dup=0;
+  for(const r of t.rows){const x=r.cells[ci];if(isEmpty(x))continue;n++;const k=keyPart(x);if(set.has(k))dup++;else set.add(k);
+    const v=numOf(x);if(v!=null){num++;if(!Number.isInteger(v))dec++}if(x.t==='d')dt++}
+  return{n,fill:t.rows.length?n/t.rows.length:0,uniq:n?set.size/n:0,set,num:n?num/n:0,dec:n?dec/n:0,dt:n?dt/n:0,dup}}
+function autoKeys(){
+  const pairs=S.map.filter(m=>m.a!=null&&m.b!=null);const C=[];
+  for(const m of pairs){const a=colStats(S.tA,m.a),b=colStats(S.tB,m.b),name=S.tB.cols[m.b].name;
+    if(a.dt>.5||b.dt>.5)continue;if((a.num>.6&&(a.dec>.1||MONEY_RE.test(name)))&&!KEY_RE.test(name))continue;
+    let inter=0;const [sm,lg]=a.set.size<b.set.size?[a.set,b.set]:[b.set,a.set];for(const k of sm)if(lg.has(k))inter++;
+    const ov=sm.size?inter/sm.size:0;const hint=KEY_RE.test(name)?0.15:0;
+    C.push({b:m.b,score:Math.min(a.uniq,b.uniq)*ov*Math.min(a.fill,b.fill)+hint,ok:Math.min(a.uniq,b.uniq)>=(hint?0.85:0.98)&&ov>=0.2&&Math.min(a.fill,b.fill)>=0.8,fill:Math.min(a.fill,b.fill)})}
+  C.sort((x,y)=>y.score-x.score);
+  const one=C.find(c=>c.ok);if(one){S.keys=[one.b];S.mode='key';S.auto={keys:[one.b]};return}
+  /* 2列の組み合わせ */
+  const top=C.filter(c=>c.fill>=0.8).slice(0,6);let best=null;
+  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const ks=[top[i].b,top[j].b];const u=t=>{const set=new Set();let n=0;for(const r of t.rows){const k=ks.map(b=>keyPart(r.cells[t===S.tA?pairOfB(b).a:b])).join('\u0001');if(k.split('\u0001').some(x=>x===''))continue;n++;set.add(k)}return n?set.size/n:0};
+    const ua=u(S.tA),ub=u(S.tB),sc=Math.min(ua,ub);if(sc>=0.98&&(!best||sc>best.sc))best={ks,sc}}
+  if(best){best.ks.sort((x,y)=>x-y);S.keys=best.ks;S.mode='key';S.auto={keys:[...best.ks]};return}
+  S.keys=[];S.mode='order';S.auto={keys:[],order:true}}
+
+/* ---------- 比べる ---------- */
+/* キーの列のどれかが空の行（「合計」の行など）は、比べない */
+const keyOf=(t,row,side)=>{const parts=S.keys.map(b=>keyPart(row.cells[side==='a'?pairOfB(b).a:b]));return parts.some(p=>p==='')?'':parts.join('\u0001')};
+const keyLabel=(t,row,side)=>S.keys.map(b=>disp(row.cells[side==='a'?pairOfB(b).a:b])).join(' / ');
+function compare(){
+  const A=S.tA,B=S.tB,cmp=S.map.map((m,i)=>i).filter(i=>S.map[i].cmp&&S.map[i].a!=null&&S.map[i].b!=null);
+  const pairs=[];const res={pairs,cmp,dupA:0,dupB:0,dupKeys:[],noKeyA:0,noKeyB:0,nA:A.rows.length,nB:B.rows.length};
+  const diffOf=(ra,rb)=>{const d=[];for(const mi of cmp){const m=S.map[mi],ca=ra.cells[m.a],cb=rb.cells[m.b];if(!same(ca,cb))d.push({mi,ca,cb,d:numDiff(ca,cb)})}return d};
+  if(S.mode==='key'&&S.keys.length){
+    const idx=new Map(),cntA=new Map(),cntB=new Map(),lab=new Map();
+    B.rows.forEach((r,i)=>{const k=keyOf(B,r,'b');if(!k){res.noKeyB++;return}cntB.set(k,(cntB.get(k)||0)+1);if(!lab.has(k))lab.set(k,keyLabel(B,r,'b'));(idx.get(k)||idx.set(k,[]).get(k)).push(i)});
+    const usedB=new Uint8Array(B.rows.length),matchA=new Int32Array(A.rows.length).fill(-1);
+    A.rows.forEach((r,i)=>{const k=keyOf(A,r,'a');if(!k){res.noKeyA++;matchA[i]=-2;return}cntA.set(k,(cntA.get(k)||0)+1);if(!lab.has(k))lab.set(k,keyLabel(A,r,'a'));const L=idx.get(k);if(L&&L.length){const j=L.shift();usedB[j]=1;matchA[i]=j}});
+    for(const[k,n]of cntA)if(n>1){res.dupA+=n-1;res.dupKeys.push(lab.get(k))}for(const[k,n]of cntB)if(n>1){res.dupB+=n-1;if(!res.dupKeys.includes(lab.get(k)))res.dupKeys.push(lab.get(k))}
+    const bOfA=new Map();A.rows.forEach((r,i)=>{if(matchA[i]>=0)bOfA.set(matchA[i],i)});
+    /* 後の表の順に並べ、なくなった行は前の表で直前にあった行の後ろに入れる */
+    const delAfter=new Map();let lastB=-1;const delTop=[];
+    A.rows.forEach((r,i)=>{if(matchA[i]>=0){lastB=matchA[i];return}if(matchA[i]===-2)return;const L=delAfter.get(lastB)||[];L.push(i);delAfter.set(lastB,L)});
+    const pushDel=i=>pairs.push({kind:'del',a:i,b:null,diffs:[],key:keyLabel(A,A.rows[i],'a')});
+    (delAfter.get(-1)||[]).forEach(pushDel);
+    B.rows.forEach((r,j)=>{const i=bOfA.get(j);
+      if(i!=null){const d=diffOf(A.rows[i],r);pairs.push({kind:d.length?'chg':'same',a:i,b:j,diffs:d,key:keyLabel(B,r,'b')})}
+      else if(usedB[j]||keyOf(B,r,'b'))pairs.push({kind:'add',a:null,b:j,diffs:[],key:keyLabel(B,r,'b')});
+      (delAfter.get(j)||[]).forEach(pushDel)});
+  }else{
+    const n=Math.max(A.rows.length,B.rows.length);
+    for(let i=0;i<n;i++){const ra=A.rows[i],rb=B.rows[i];
+      if(ra&&rb){const d=diffOf(ra,rb);pairs.push({kind:d.length?'chg':'same',a:i,b:i,diffs:d,key:`${i+1}行目`})}
+      else if(rb)pairs.push({kind:'add',a:null,b:i,diffs:[],key:`${i+1}行目`});
+      else pairs.push({kind:'del',a:i,b:null,diffs:[],key:`${i+1}行目`})}}
+  res.n={same:0,chg:0,add:0,del:0};for(const p of pairs)res.n[p.kind]++;
+  res.cells=pairs.reduce((s,p)=>s+p.diffs.length,0);
+  S.res=res;
+  /* 合計の差を見る列：両方の表で数値が多い列 */
+  const nums=S.map.map((m,i)=>i).filter(i=>{const m=S.map[i];if(m.a==null||m.b==null)return false;const a=colStats(S.tA,m.a),b=colStats(S.tB,m.b);return a.num>=.6&&b.num>=.6&&a.dt<.5&&!KEY_RE.test(S.tB.cols[m.b].name)});
+  const nm=i=>S.tB.cols[S.map[i].b].name;
+  res.nums=nums;if(S.sumCol==null||!nums.includes(S.sumCol))S.sumCol=nums.find(i=>/金額|売上|見込|合計|総額|残高|実績/.test(nm(i)))??nums.find(i=>MONEY_RE.test(nm(i)))??nums[0]??null}
+
+/* ---------- 合計の差 ---------- */
+function sumInfo(mi){if(mi==null)return null;const m=S.map[mi];let sa=0,sb=0;const con=[];
+  /* 比べた行だけを足す（キーが空の「合計」の行などは入れない） */
+  for(const p of S.res.pairs){if(p.a!=null){const v=numOf(S.tA.rows[p.a].cells[m.a]);if(v!=null)sa+=v}if(p.b!=null){const v=numOf(S.tB.rows[p.b].cells[m.b]);if(v!=null)sb+=v}}
+  for(const p of S.res.pairs){let d=0,why='';
+    if(p.kind==='chg'){const x=p.diffs.find(q=>q.mi===mi);if(!x)continue;d=x.d??0;why=reasonOf(p,mi)}
+    else if(p.kind==='add'){d=numOf(S.tB.rows[p.b].cells[m.b])||0;why='増えた行'}
+    else if(p.kind==='del'){d=-(numOf(S.tA.rows[p.a].cells[m.a])||0);why='なくなった行'}
+    if(d)con.push({p,d,why})}
+  con.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));return{name:S.tB.cols[m.b].name,sa,sb,diff:sb-sa,con}}
+function reasonOf(p,mainMi){const o=p.diffs.filter(q=>q.mi!==mainMi).slice(0,2).map(q=>`${S.tB.cols[S.map[q.mi].b].name} ${disp(q.ca)||'空白'}→${disp(q.cb)||'空白'}`);return o.length?o.join('、'):`「${S.tB.cols[S.map[mainMi].b].name}」だけ変更`}
+
+/* =========================================================
+   画面
+   ========================================================= */
+const opt=(v,l,sel)=>`<option value="${esc(v)}" ${String(v)===String(sel)?'selected':''}>${esc(l)}</option>`;
+function sideInfo(sd,el){if(!sd){el.innerHTML='.xlsx / .xlsm / .csv をここにドラッグ';return}
+  const sh=sd.book.sheets;el.innerHTML=`<span class="fname">${esc(sd.book.fileName)}</span><br>${sd.book.source==='paste'?'貼り付けた表':sd.book.source==='demo'?'デモ（架空のデータ）':''} ${sh.length>1?`シート ${sh.length}枚`:''}`}
+function renderDrops(){sideInfo(S.A,$('#infoA'));sideInfo(S.B,$('#infoB'));$('#dropA').classList.toggle('ok',!!S.A);$('#dropB').classList.toggle('ok',!!S.B)}
+function kindsText(){const n=S.res.n;return`変わった行 <b>${n.chg}</b>・増えた行 <b>${n.add}</b>・なくなった行 <b>${n.del}</b>`}
+function renderHow(){
+  const A=S.tA,B=S.tB,ncmp=S.res.cmp.length,onlyB=S.map.filter(m=>m.a==null).length,onlyA=S.map.filter(m=>m.b==null).length;
+  const keyTxt=S.mode==='key'&&S.keys.length?`キー：<b>${S.keys.map(b=>`「${esc(B.cols[b].name)}」`).join('＋')}</b>で行を合わせる`:'<b>行の順番どおり</b>に比べる<span class="warnL">（行を合わせる列が見つかりませんでした）</span>';
+  const rules=[R.fmt?'書き方の違いを無視':'',R.corp?'(株)＝株式会社':'',R.cas?'大文字小文字を区別しない':'',R.zero?'空白＝0':'',+R.tol?`差が${fmtNum(+R.tol)}以下は同じ`:''].filter(Boolean).join('・')||'完全一致';
+  $('#howSum').innerHTML=`<div><span class="tagA">前</span> シート「${esc(A.sheetName)}」${A.hdr+1}行目が見出し・${A.rows.length.toLocaleString()}行</div><div><span class="tagB">後</span> シート「${esc(B.sheetName)}」${B.hdr+1}行目が見出し・${B.rows.length.toLocaleString()}行</div><div>${keyTxt}</div><div>比べる列 <b>${ncmp}</b>${onlyB?`・増えた列 ${onlyB}`:''}${onlyA?`・なくなった列 ${onlyA}`:''}</div><div class="sub">ルール：${esc(rules)}</div>`;
+  $('#howBtn').textContent=S.how?'閉じる':'変える';$('#howDet').hidden=!S.how;if(S.how)renderHowDet()}
+function sideSel(side){const sd=S[side],t=side==='A'?S.tA:S.tB,sh=sd.book.sheets[sd.si];
+  return`<div class="box"><h3><span class="tag${side}">${side==='A'?'前':'後'}</span>${esc(sd.book.fileName)}</h3>
+  <div class="grid2" style="gap:8px 14px"><label class="fl">シート<select data-sheet="${side}">${sd.book.sheets.map((s,i)=>opt(i,`${s.name}（${s.maxR<0?'空':(s.maxR+1).toLocaleString()+'行'}${s.state!=='visible'?'・非表示':''}）`,sd.si)).join('')}</select></label>
+  <label class="fl">見出しの行<select data-hdr="${side}">${Array.from({length:Math.min(30,Math.max(1,sh.maxR+1))},(_,r)=>opt(r,`${r+1}行目：${(sh.rows[r]||[]).filter(x=>!isEmpty(x)).slice(0,3).map(disp).join('・').slice(0,24)||'（空）'}`,t.hdr)).join('')}</select></label></div>
+  <div class="sub">${t.title?`表題「${esc(t.title)}」の行は使いません。`:''}${t.merged?'結合セルは左上の値で埋めて比べます。':''}${t.other!=null?`${t.other+1}行目より下は別の表とみなして使いません。`:''}${t.cut?`行が多いため、先頭${LIMIT.toLocaleString()}行まで読み込みました。`:''}${t.nocache?`数式の計算結果が保存されていないセルが ${t.nocache} 個あります（Excelで開いて保存し直すと比べられます）。`:''}</div></div>`}
+function renderHowDet(){
+  const A=S.tA,B=S.tB,keyable=S.map.filter(m=>m.a!=null&&m.b!=null);
+  let h=`<div class="grid2">${sideSel('A')}${sideSel('B')}</div>`;
+  h+=`<div class="grid2" style="margin-top:14px"><div class="box"><h3>行の合わせ方</h3>
+   <div class="vchecks"><label><input type="radio" name="mode" value="key" ${S.mode==='key'?'checked':''}> <span><b>キーの列で合わせる</b>（おすすめ）<br><span class="sub">案件番号・伝票番号など、1行に1つの値の列。行の順番が違っても合わせられます</span></span></label>
+   <label><input type="radio" name="mode" value="order" ${S.mode==='order'?'checked':''}> <span><b>行の順番どおりに比べる</b><br><span class="sub">キーになる列がない表。途中に行が増えると、それ以降はすべて変わった扱いになります</span></span></label></div>
+   ${S.mode==='key'?`<div class="sub" style="margin:8px 0 2px">キーにする列（2つ以上選ぶと組み合わせで合わせます）</div><div class="checks">${keyable.map(m=>`<label><input type="checkbox" data-key="${m.b}" ${S.keys.includes(m.b)?'checked':''}> ${esc(B.cols[m.b].name)}${S.auto.keys?.includes(m.b)?' <span class="pill rec">おすすめ</span>':''}</label>`).join('')||'<span class="sub">前と後で組になっている列がありません</span>'}</div>`:''}</div>
+   <div class="box"><h3>比べ方のルール</h3><div class="vchecks">
+   <label><input type="checkbox" data-rule="fmt" ${R.fmt?'checked':''}> <span>書き方の違いを無視する<br><span class="sub">全角・半角、前後の空白、「12,000」と 12000、文字の日付と日付</span></span></label>
+   <label><input type="checkbox" data-rule="corp" ${R.corp?'checked':''}> <span>「(株)」「㈱」と「株式会社」を同じとみなす</span></label>
+   <label><input type="checkbox" data-rule="cas" ${R.cas?'checked':''}> <span>英字の大文字・小文字を区別しない</span></label>
+   <label><input type="checkbox" data-rule="zero" ${R.zero?'checked':''}> <span>空白と 0 を同じとみなす</span></label></div>
+   <label class="fl" style="margin-top:8px">数値の差が この値以下なら同じとみなす（例：1 にすると1円の端数の差を無視）<input type="number" min="0" step="any" data-rule="tol" value="${esc(R.tol)}" style="max-width:160px"></label>
+   <p class="sub" style="margin:0">ルールはこのブラウザに覚えておきます（表の中身は保存しません）。</p></div></div>`;
+  h+=`<div class="box" style="margin-top:14px"><h3>列の組み合わせ${S.mapByPos?'<span class="pill">見出しが違うため、列の順番で組にしました</span>':''}</h3><div class="scroll"><table class="maptbl"><thead><tr><th>後の列</th><th>前の列</th><th>比べる</th><th>メモ</th></tr></thead><tbody>${
+    S.map.map((m,i)=>m.b!=null?`<tr><td><b>${esc(B.cols[m.b].name)}</b> <span class="sub">${B.cols[m.b].letter}列</span></td><td><select data-mapb="${m.b}" aria-label="${esc(B.cols[m.b].name)}と組にする前の列">${opt('','（前にはない列）',m.a??'')}${A.cols.map((c,ai)=>opt(ai,`${c.name}（${c.letter}列）`,m.a??'')).join('')}</select></td><td>${m.a!=null?`<input type="checkbox" data-cmp="${i}" ${m.cmp?'checked':''} aria-label="${esc(B.cols[m.b].name)}を比べる">`:''}</td><td class="sub">${m.a==null?'<span class="kind add">増えた列</span>':S.keys.includes(m.b)&&S.mode==='key'?'キー':''}</td></tr>`
+      :`<tr><td class="sub">（後にはない列）</td><td><b>${esc(A.cols[m.a].name)}</b> <span class="sub">${A.cols[m.a].letter}列</span></td><td></td><td><span class="kind del">なくなった列</span></td></tr>`).join('')}</tbody></table></div>
+   <p class="sub" style="margin:6px 0 0">見出しは、全角・半角、空白、「（税込）」「(円)」のようなかっこ書きの違いを無視して組にしています。違っていたら「前の列」を選び直してください。</p></div>`;
+  $('#howDet').innerHTML=h}
+function renderRes(){
+  const r=S.res,n=r.n,tot=n.chg+n.add+n.del;
+  const si=sumInfo(S.sumCol);
+  let head=tot?`${n.chg+n.add+n.del}件のちがいが見つかりました（変わった行${n.chg}・増えた行${n.add}・なくなった行${n.del}）`:'2つの表のちがいは見つかりませんでした';
+  if(si&&si.diff)head+=`。「${si.name}」の合計は ${signed(si.diff)}`;
+  $('#headline').textContent=head;
+  $('#tiles').innerHTML=[['chg','変わった行',n.chg,`変わったセル ${r.cells}`],['add','増えた行',n.add,'後にだけある行'],['del','なくなった行',n.del,'前にだけある行'],['same','同じ行',n.same,'']].map(([k,l,v,s])=>`<div class="tile ${k}"><span class="tl">${l}</span><span class="tv">${v.toLocaleString()}</span><span class="tl">${s}</span>${k!=='same'&&v?`<button type="button" class="s" data-act="only" data-kind="${k}">これだけ見る</button>`:''}</div>`).join('');
+  const N=[];
+  if(r.dupKeys.length)N.push(`<span class="warnL">キーが同じ行があります</span>（前 ${r.dupA}件・後 ${r.dupB}件。例：${esc(r.dupKeys.slice(0,3).join('、'))}）。出てきた順に組にして比べました。二重に入力していないか確かめてください`);
+  if(r.noKeyA||r.noKeyB)N.push(`キーが空の行（前 ${r.noKeyA}行・後 ${r.noKeyB}行）は比べず、合計にも入れていません。「合計」の行などです`);
+  if(S.mode==='order')N.push('行の順番どおりに比べています。途中に行が増減すると、それ以降の行がすべて「変わった」になります。キーの列があれば「合わせ方」で選んでください');
+  const onlyB=S.map.filter(m=>m.a==null),onlyA=S.map.filter(m=>m.b==null);
+  if(onlyB.length)N.push(`後にだけある列：${esc(onlyB.map(m=>`「${S.tB.cols[m.b].name}」`).join(''))}（比べていません）`);
+  if(onlyA.length)N.push(`前にだけある列：${esc(onlyA.map(m=>`「${S.tA.cols[m.a].name}」`).join(''))}（比べていません）`);
+  $('#resNotes').innerHTML=N.map(t=>`<li>${t}</li>`).join('');
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  ({list:renderList,grid:renderGrid,sum:renderSum})[S.tab]()}
+const cname=mi=>S.tB.cols[S.map[mi].b].name;
+function rowBrief(t,ri,side){const row=t.rows[ri];const cols=S.map.filter(m=>m[side]!=null&&!S.keys.includes(m.b)).slice(0,4);return cols.map(m=>disp(row.cells[m[side]])).filter(Boolean).join('・')}
+function listItems(){const out=[];const f=S.filt;
+  for(const p of S.res.pairs){if(p.kind==='same'||!f[p.kind])continue;
+    if(p.kind==='chg'){for(const d of p.diffs){if(f.col!==''&&+f.col!==d.mi)continue;out.push({p,kind:'chg',col:cname(d.mi),a:disp(d.ca),b:disp(d.cb),d:S.res.nums.includes(d.mi)?d.d:null,mi:d.mi})}}
+    else if(f.col===''){out.push({p,kind:p.kind,col:'（行ごと）',a:p.kind==='del'?rowBrief(S.tA,p.a,'a'):'',b:p.kind==='add'?rowBrief(S.tB,p.b,'b'):'',d:null})}}
+  if(S.sortBy==='diff')out.sort((x,y)=>Math.abs(y.d||0)-Math.abs(x.d||0));return out}
+function renderList(){const f=S.filt,items=listItems();
+  const cols=[...new Set(S.res.pairs.flatMap(p=>p.diffs.map(d=>d.mi)))];
+  let h=`<div class="row" style="margin-bottom:10px"><div class="checks">${[['chg','変わった行'],['add','増えた行'],['del','なくなった行']].map(([k,l])=>`<label><input type="checkbox" data-filt="${k}" ${f[k]?'checked':''}> <span class="kind ${k}">${l}</span></label>`).join('')}</div>
+   <label class="sub">列 <select data-fcol>${opt('','すべての列',f.col)}${cols.map(mi=>opt(mi,cname(mi),f.col)).join('')}</select></label>
+   <label class="sub">並べ方 <select data-sort>${opt('order','後の表の順',S.sortBy)}${opt('diff','差の大きい順',S.sortBy)}</select></label></div>`;
+  if(!items.length){$('#tabBody').innerHTML=h+'<p class="sub">表示するちがいはありません。</p>';return}
+  const kl=S.mode==='key'?S.keys.map(b=>S.tB.cols[b].name).join(' / '):'行';
+  h+=`<div class="scroll"><table class="list"><thead><tr><th>種類</th><th>${esc(kl)}</th><th>列</th><th>前</th><th>後</th><th class="n">差</th></tr></thead><tbody>${items.slice(0,LISTMAX).map(x=>`<tr><td class="k"><span class="kind ${x.kind}">${{chg:'変更',add:'増えた',del:'なくなった'}[x.kind]}</span></td><td class="key">${esc(x.p.key)}</td><td class="col" data-l="列">${esc(x.col)}</td><td class="v old" data-l="前">${esc(x.a)}</td><td class="v" data-l="後">${esc(x.b)}</td><td class="n ${x.d>0?'up':x.d<0?'dn':''}" ${x.d?'data-l="差"':''}>${x.d!=null&&x.d!==0?signed(x.d):''}</td></tr>`).join('')}</tbody></table></div>`;
+  if(items.length>LISTMAX)h+=`<p class="sub">ほかに ${(items.length-LISTMAX).toLocaleString()} 件あります。すべては「Excelで保存」「CSVで保存」に入ります。</p>`;
+  $('#tabBody').innerHTML=h}
+function gridRows(){return S.res.pairs.filter(p=>!S.onlyChg||p.kind!=='same')}
+function renderGrid(){const A=S.tA,B=S.tB;
+  const colsB=S.map.filter(m=>m.b!=null),colsA=S.map.filter(m=>m.b==null);
+  const rows=gridRows();
+  let h=`<div class="row" style="margin-bottom:8px"><div class="checks"><label><input type="checkbox" data-onlychg ${S.onlyChg?'checked':''}> ちがいのある行だけ表示</label></div><span class="sub">${rows.length.toLocaleString()}行${rows.length>VIEWMAX?`（先頭${VIEWMAX.toLocaleString()}行を表示）`:''}</span></div>
+  <div class="legend"><span><i style="background:var(--chg)"></i>変わったセル（小さい字が前の値）</span><span><i style="background:var(--add)"></i>増えた行・列</span><span><i style="background:var(--del)"></i>なくなった行・列</span><span>左の番号は後の表の行番号（なくなった行は前の表の行番号）</span></div>`;
+  if(!rows.length){$('#tabBody').innerHTML=h+'<p class="sub">ちがいのある行はありません。</p>';return}
+  h+=`<div class="scroll gwrap"><table class="grid"><thead><tr><th>行</th>${colsB.map(m=>`<th class="${m.a==null?'cadd':''}">${esc(B.cols[m.b].name)}</th>`).join('')}${colsA.map(m=>`<th class="cdel">${esc(A.cols[m.a].name)}</th>`).join('')}</tr></thead><tbody>`;
+  for(const p of rows.slice(0,VIEWMAX)){const ra=p.a!=null?A.rows[p.a]:null,rb=p.b!=null?B.rows[p.b]:null;
+    const dm=new Map(p.diffs.map(d=>[d.mi,d]));
+    h+=`<tr class="${p.kind==='add'?'add':p.kind==='del'?'del':''}"><td class="rn">${rb?rb.r+1:ra.r+1}</td>`;
+    for(const m of colsB){const mi=S.map.indexOf(m);let v;
+      if(rb)v=disp(rb.cells[m.b]);else v=m.a!=null?disp(ra.cells[m.a]):'';
+      const d=dm.get(mi);
+      h+=d?`<td class="c" title="前：${esc(disp(d.ca)||'空白')}">${esc(v)||'（空白）'}<small>${esc(disp(d.ca)||'空白')}</small></td>`:`<td>${esc(v)}</td>`}
+    for(const m of colsA)h+=`<td>${ra?esc(disp(ra.cells[m.a])):''}</td>`;
+    h+='</tr>'}
+  $('#tabBody').innerHTML=h+'</tbody></table></div>'}
+function renderSum(){const nums=S.res.nums;
+  if(!nums.length){$('#tabBody').innerHTML='<p class="sub">前と後の両方で数値の列がありません。</p>';return}
+  const si=sumInfo(S.sumCol);
+  let h=`<div class="row" style="margin-bottom:10px"><label class="sub">合計を見る列 <select data-sumcol>${nums.map(mi=>opt(mi,cname(mi),S.sumCol)).join('')}</select></label></div>
+  <table class="sumtbl" style="max-width:520px;margin-bottom:14px"><tbody><tr><th>前の合計</th><td class="n">${fmtNum(si.sa)}</td></tr><tr><th>後の合計</th><td class="n">${fmtNum(si.sb)}</td></tr><tr><th>差</th><td class="n ${si.diff>0?'up':si.diff<0?'dn':''}"><b>${signed(si.diff)}</b></td></tr></tbody></table>`;
+  if(!si.con.length){$('#tabBody').innerHTML=h+'<p class="sub">この列の値が変わった行はありません。</p>';return}
+  const top=si.con.slice(0,15),rest=si.con.slice(15),mx=Math.max(...top.map(c=>Math.abs(c.d)));
+  h+=`<h3 style="font-size:15px;margin:0 0 6px">差を作った行（大きい順）</h3><div class="bars">${top.map(c=>{const w=(Math.abs(c.d)/mx*50).toFixed(1);return`<div class="brow"><span class="lab" title="${esc(c.p.key)}"><b>${esc(c.p.key)}</b><span class="why">${esc(c.why)}</span></span><span class="btrack"><span class="mid"></span><span class="${c.d>0?'p':'m'}" style="width:${w}%"></span></span><span class="n num ${c.d>0?'up':'dn'}" style="text-align:right">${signed(c.d)}</span></div>`}).join('')}</div>`;
+  if(rest.length){const rs=rest.reduce((s,c)=>s+c.d,0);h+=`<p class="sub" style="margin-top:6px">ほか ${rest.length}件で ${signed(rs)}</p>`}
+  if(+R.tol)h+=`<p class="sub">許容差（${fmtNum(+R.tol)}）以下の差は「同じ」とみなしているため、内訳に入っていません。合計の差とずれることがあります。</p>`;
+  $('#tabBody').innerHTML=h}
+
+/* =========================================================
+   書き出し
+   ========================================================= */
+function reportText(){const r=S.res,n=r.n,si=sumInfo(S.sumCol);const L=[];
+  L.push(`【表のちがい】前：${S.A.book.fileName}（${S.tA.sheetName}）／後：${S.B.book.fileName}（${S.tB.sheetName}）`);
+  L.push(`・比べた行：前 ${r.nA.toLocaleString()}行／後 ${r.nB.toLocaleString()}行（${S.mode==='key'&&S.keys.length?`${S.keys.map(b=>S.tB.cols[b].name).join('＋')}で照合`:'行の順番で照合'}）`);
+  L.push(`・変わった行 ${n.chg}件、増えた行 ${n.add}件、なくなった行 ${n.del}件`);
+  if(si)L.push(`・「${si.name}」の合計：${fmtNum(si.sa)} → ${fmtNum(si.sb)}（${signed(si.diff)}）`);
+  if(si&&si.con.length){L.push('・差が大きいもの：');for(const c of si.con.slice(0,5))L.push(`　- ${c.p.key}：${signed(c.d)}（${c.why}）`)}
+  const other=r.pairs.filter(p=>p.kind==='chg'&&(!si||!p.diffs.some(d=>d.mi===S.sumCol))).slice(0,5);
+  if(other.length){L.push('・そのほかの変更：');for(const p of other)L.push(`　- ${p.key}：${p.diffs.slice(0,2).map(d=>`${cname(d.mi)} ${disp(d.ca)||'空白'}→${disp(d.cb)||'空白'}`).join('、')}`)}
+  if(r.dupKeys.length)L.push(`・注意：キーが同じ行があります（前 ${r.dupA}件・後 ${r.dupB}件）`);
+  return L.join('\n')}
+function listRowsAll(){const kl=S.mode==='key'?S.keys.map(b=>S.tB.cols[b].name).join(' / '):'行';const rows=[['種類',kl,'列','前','後','差']];
+  const f0=S.filt;S.filt={chg:true,add:true,del:true,col:''};const sb=S.sortBy;S.sortBy='order';const it=listItems();S.filt=f0;S.sortBy=sb;
+  for(const x of it)rows.push([{chg:'変更',add:'増えた行',del:'なくなった行'}[x.kind],x.p.key,x.col,x.a,x.b,x.d!=null&&x.d!==0?x.d:'']);return rows}
+function csvOf(rows){return '﻿'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+\-@]/.test(s)&&!/^[-+]?[\d.,]+%?$/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n')}
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function makeZip(files,type){const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+    const lh=new Uint8Array(30+nm.length),lv=new DataView(lh.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(12,0x21,true);lv.setUint32(14,crc,true);lv.setUint32(18,d.length,true);lv.setUint32(22,d.length,true);lv.setUint16(26,nm.length,true);lh.set(nm,30);
+    const ch=new Uint8Array(46+nm.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(14,0x21,true);cv.setUint32(16,crc,true);cv.setUint32(20,d.length,true);cv.setUint32(24,d.length,true);cv.setUint16(28,nm.length,true);cv.setUint32(42,off,true);ch.set(nm,46);
+    parts.push(lh,d);central.push(ch);off+=lh.length+d.length}
+  const cs=central.reduce((a,c)=>a+c.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,off,true);
+  return new Blob([...parts,...central,end],{type})}
+/* スタイル番号：0標準 1見出し 2数値 3日付 / 4-6黄（文字・数値・日付）/ 7-9緑 / 10-12赤（取り消し線）/ 13見出し緑 14見出し赤 15太字 */
+const ST_={txt:0,hd:1,num:2,dt:3};const TINT={'':0,chg:4,add:7,del:10};
+const xs=(cell,tint)=>{const base=TINT[tint||''];const k=cell&&cell.t==='n'?1:cell&&cell.t==='d'?2:0;return base?base+k:[0,2,3][k]};
+function makeXlsx(sheets){
+  const e=s=>String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';const files=[];
+  sheets.forEach((sh,si)=>{const rows=sh.rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((c,ci)=>{if(c==null)return'';const o=typeof c==='object'?c:{v:c};const ref=colL(ci)+(ri+1);const s=o.s??0;
+      if(o.v===''||o.v==null)return s?`<c r="${ref}" s="${s}"/>`:'';
+      if(typeof o.v==='number'&&isFinite(o.v))return`<c r="${ref}" s="${s}"><v>${o.v}</v></c>`;
+      return`<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${e(o.v)}</t></is></c>`}).join('')+'</row>').join('');
+    const w=sh.widths||[];const cols=w.length?'<cols>'+w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')+'</cols>':'';
+    const pane=sh.freeze?`<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`:'';
+    files.push({name:`xl/worksheets/sheet${si+1}.xml`,data:X+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${rows}</sheetData></worksheet>`})});
+  const fill=rgb=>`<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const xf=(n,f,fi)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${fi}" borderId="0" xfId="0"${n?' applyNumberFormat="1"':''}${f?' applyFont="1"':''}${fi?' applyFill="1"':''}/>`;
+  const styles=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.####"/><numFmt numFmtId="165" formatCode="yyyy/m/d"/></numFmts>
+<fonts count="3"><font><sz val="11"/><name val="Yu Gothic"/></font><font><b/><sz val="11"/><name val="Yu Gothic"/></font><font><strike/><sz val="11"/><color rgb="FF7A7A7A"/><name val="Yu Gothic"/></font></fonts>
+<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('FFDDEBF7')}${fill('FFFFF1A6')}${fill('FFD6F2CF')}${fill('FFF9D2D2')}</fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="16">${xf(0,0,0)}${xf(0,1,2)}${xf(164,0,0)}${xf(165,0,0)}${xf(0,0,3)}${xf(164,0,3)}${xf(165,0,3)}${xf(0,0,4)}${xf(164,0,4)}${xf(165,0,4)}${xf(0,2,5)}${xf(164,2,5)}${xf(165,2,5)}${xf(0,1,4)}${xf(0,1,5)}${xf(0,1,0)}</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const sname=s=>s.replace(/[\[\]:*?\/\\]/g,'_').slice(0,31);
+  files.unshift({name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'},
+    {name:'_rels/.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>`<sheet name="${e(sname(s.name))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:styles});
+  return makeZip(files,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+const xv=c=>{if(isEmpty(c))return'';if(c.t==='n'||c.t==='d')return c.v;if(c.t==='tm')return disp(c);return c.t==='s'?String(c.v):disp(c)};
+function buildXlsx(){const A=S.tA,B=S.tB,r=S.res;
+  /* 変更一覧 */
+  const L=listRowsAll().map((row,i)=>i===0?row.map(v=>({v,s:1})):row.map((v,j)=>({v,s:j===5&&typeof v==='number'?2:j===0?TINT[{変更:'chg',増えた行:'add',なくなった行:'del'}[row[0]]]:0})));
+  /* 比較表 */
+  const colsB=S.map.filter(m=>m.b!=null),colsA=S.map.filter(m=>m.b==null);
+  const G=[[{v:'状態',s:1},{v:'行',s:1},...colsB.map(m=>({v:B.cols[m.b].name,s:m.a==null?13:1})),...colsA.map(m=>({v:A.cols[m.a].name,s:14})),{v:'変わった列（前の値）',s:1}]];
+  for(const p of r.pairs){const ra=p.a!=null?A.rows[p.a]:null,rb=p.b!=null?B.rows[p.b]:null,dm=new Map(p.diffs.map(d=>[d.mi,d]));const tint=p.kind==='add'?'add':p.kind==='del'?'del':'';
+    const row=[{v:{same:'同じ',chg:'変更',add:'増えた行',del:'なくなった行'}[p.kind],s:p.kind==='same'?0:TINT[p.kind]},{v:(rb||ra).r+1,s:TINT[tint]||0}];
+    for(const m of colsB){const mi=S.map.indexOf(m);const c=rb?rb.cells[m.b]:(m.a!=null?ra.cells[m.a]:null);row.push({v:xv(c),s:xs(c,dm.has(mi)?'chg':tint)})}
+    for(const m of colsA){const c=ra?ra.cells[m.a]:null;row.push({v:xv(c),s:xs(c,tint)})}
+    row.push({v:p.diffs.map(d=>`${cname(d.mi)}：${disp(d.ca)||'空白'}`).join('／'),s:TINT[tint]||0});G.push(row)}
+  /* 概要 */
+  const si=sumInfo(S.sumCol);
+  const O=[[{v:'項目',s:1},{v:'内容',s:1}],['前の表',`${S.A.book.fileName}（シート「${A.sheetName}」・${A.hdr+1}行目が見出し・${A.rows.length}行）`],['後の表',`${S.B.book.fileName}（シート「${B.sheetName}」・${B.hdr+1}行目が見出し・${B.rows.length}行）`],
+    ['行の合わせ方',S.mode==='key'&&S.keys.length?`キー：${S.keys.map(b=>B.cols[b].name).join('＋')}`:'行の順番どおり'],['変わった行',r.n.chg],['増えた行',r.n.add],['なくなった行',r.n.del],['同じ行',r.n.same],['変わったセル',r.cells],
+    ...(si?[[`「${si.name}」の合計（前）`,si.sa],[`「${si.name}」の合計（後）`,si.sb],[`「${si.name}」の差`,si.diff]]:[]),
+    ['ルール',[R.fmt?'書き方の違いを無視':'',R.corp?'(株)＝株式会社':'',R.cas?'大文字小文字を区別しない':'',R.zero?'空白＝0':'',+R.tol?`差が${R.tol}以下は同じ`:''].filter(Boolean).join('・')||'完全一致'],
+    ['色の意味','黄＝変わったセル／緑＝増えた行・列／赤＝なくなった行・列'],['作成',`表のちがい探し v${VERSION}`]].map((row,i)=>i===0?row:row.map((v,j)=>({v,s:j===0?15:typeof v==='number'?2:0})));
+  return makeXlsx([{name:'変更一覧',rows:L,widths:[12,24,18,26,26,14],freeze:true},{name:'比較表',rows:G,widths:[11,6,...colsB.map(()=>16),...colsA.map(()=>16),40],freeze:true},{name:'概要',rows:O,widths:[26,80]}])}
+const fnSafe=s=>String(s).replace(/[\\/:*?"<>|]/g,'').slice(0,80);
+const stamp=()=>{const d=new Date();return`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
+const baseName=()=>fnSafe(`表のちがい_${S.B.book.fileName.replace(/\.[^.]+$/,'').replace(/（デモ）$/,'')}_${stamp()}`);
+function saveBlob(name,blob){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('保存しました（保存されないときは、ブラウザのダウンロードの設定を確かめてください）')}catch(e){toast('この環境では保存できませんでした')}}
+
+/* =========================================================
+   部品
+   ========================================================= */
+let toastT=null;function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms)}
+function modal(title,bodyHTML,buttons){const root=$('#modalRoot');root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div><div class="mh">${esc(title)}</div><div class="mb">${bodyHTML}</div><div class="mf">${buttons.map((b,i)=>`<button type="button" class="${b.pri?'pri':''}" data-mb="${i}">${esc(b.t)}</button>`).join('')}</div></div></div>`;
+  root.querySelectorAll('[data-mb]').forEach(el=>el.addEventListener('click',()=>{const b=buttons[+el.dataset.mb];if(b.fn)b.fn();root.innerHTML=''}))}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'コピーしました')}catch(e){modal('コピーしてください',`<p class="sub">自動でコピーできなかったので、下の文を選んでコピーしてください。</p><textarea readonly>${esc(t)}</textarea>`,[{t:'閉じる',pri:true}]);setTimeout(()=>{const ta=$('#modalRoot textarea');if(ta){ta.focus();ta.select()}},50)}}
+
+/* =========================================================
+   読み込み
+   ========================================================= */
+const ERR={NOTZIP:'Excelの .xlsx / .xlsm 形式ではないようです。古い形式（.xls）は、Excelで開いて「名前を付けて保存」→「Excel ブック (*.xlsx)」で保存し直してから入れてください。',XLSB:'バイナリ形式（.xlsb）は読めません。Excelで「Excel ブック (*.xlsx)」として保存し直してから入れてください。',NOTXL:'Excelのファイルではないようです。',NOSHEET:'読み取れるシートがありませんでした。',EMPTY:'表が空のようです。',OLDBROWSER:'このブラウザはExcelファイルの展開に対応していません。最新のChrome・Edge・Safari・Firefoxで開いてください。'};
+const sheetNameOK=s=>String(s).replace(/[:\\\/?*\[\]]/g,'_').slice(0,31)||'Sheet1';
+async function readFile(f){const buf=await f.arrayBuffer(),ext=f.name.split('.').pop().toLowerCase();
+  if(/^(csv|tsv|txt)$/.test(ext)){const g=parseDelim(decodeText(buf));if(!g.length)throw new Error('EMPTY');return textBook(g,f.name,'csv',sheetNameOK(f.name.replace(/\.[^.]+$/,'')))}
+  if(ext==='xls')throw new Error('NOTZIP');return parseXlsx(buf,f.name)}
+function pickSheet(book,other){const vis=book.sheets.map((s,i)=>({i,n:s.maxR,s})).filter(x=>x.s.state==='visible'&&x.n>=0);
+  if(other){const nm=other.book.sheets[other.si]?.name;const same=book.sheets.findIndex(s=>s.name===nm&&s.maxR>=0);if(same>=0)return same}
+  return(vis.sort((a,b)=>b.n-a.n)[0]||{i:0}).i}
+function setSide(side,book){const other=S[side==='A'?'B':'A'];S[side]={book,si:pickSheet(book,other),hdr:{}};
+  if(other&&other.book.sheets.length>1){const nm=book.sheets[S[side].si].name;const j=other.book.sheets.findIndex(s=>s.name===nm&&s.maxR>=0);if(j>=0)other.si=j}
+  renderDrops();refresh(true)}
+async function openFile(side,f){const er=$('#err');er.textContent='';if(!f)return;er.textContent='読み取り中…';
+  try{const book=await readFile(f);er.textContent='';setSide(side,book)}catch(e){if(!ERR[e.message])console.error(e);er.textContent=`${side==='A'?'前':'後'}の表を読み取れませんでした：`+(ERR[e.message]||e.message)}}
+function refresh(remap){if(!S.A||!S.B){$('#main').hidden=true;return}
+  const firstShow=$('#main').hidden;
+  S.tA=buildTable(S.A);S.tB=buildTable(S.B);
+  if(!S.tA.rows.length||!S.tB.rows.length){$('#err').textContent=`${!S.tA.rows.length?'前':'後'}の表にデータの行がありません。見出しの行やシートを確かめてください。`}
+  if(remap){autoMap();autoKeys();S.sumCol=null}
+  compare();$('#main').hidden=false;renderHow();renderRes();
+  if(firstShow)$('#secRes').scrollIntoView({behavior:'smooth',block:'start'})}
+function rerun(){compare();renderHow();renderRes()}
+
+/* =========================================================
+   架空のデモデータ（実在の人物・会社とは関係ありません）
+   ========================================================= */
+function demoBooks(kind){
+  const s=v=>v==null||v===''?null:{v,t:'s'},n=v=>v==null?null:{v,t:'n'},d=(y,m,dd)=>({v:date2serial(y,m,dd),t:'d'});
+  const sheet=(name,rows,merges=[])=>{let maxC=0;rows.forEach(r=>{if(r)maxC=Math.max(maxC,r.length-1)});return{name,rows,maxR:rows.length-1,maxC,merges,cut:false,state:'visible'}};
+  if(kind==='sales'){
+    const H=['案件番号','取引先','案件名','担当','受注確度','見込金額','受注予定月','備考'];
+    const base=[
+      ['P-1001','アオバ商事','クラウド会計 導入','佐藤','A',1800000,'2026/12',''],['P-1002','ABC商事','保守契約 更新','鈴木','A',600000,'2026/12',''],
+      ['P-1003','みどり物流','配送管理システム','高橋','B',4200000,'2027/02',''],['P-1004','サクラ工業','生産管理 追加開発','田中','B',1200000,'2027/01','見積提出済み'],
+      ['P-1005','ひかり食品','研修パック','佐藤','C',450000,'2027/03',''],['P-1006','あおぞら電機','データ移行支援','鈴木','A',980000,'2026/12',''],
+      ['P-1007','つばさ建設','現場報告アプリ','高橋','B',2600000,'2027/02',''],['P-1008','やまと薬品','在庫管理 改修','田中','A',1500000,'2026/12',''],
+      ['P-1009','いろは出版','電子書籍 配信基盤','佐藤','C',900000,'2027/03','先方で再検討中'],['P-1010','かもめ観光','予約サイト 改修','鈴木','B',1100000,'2027/01',''],
+      ['P-1011','なないろ不動産','物件管理クラウド','高橋','C',3000000,'2027/01',''],['P-1012','アオバ商事','保守サポート','田中','A',360000,'2026/12',''],
+      ['P-1013','(株)ひかり食品','衛生管理アプリ','佐藤','B',1700000,'2027/02',''],['P-1014','みどり物流','倉庫ロボット連携','鈴木','C',5200000,'2027/03',''],
+      ['P-1015','サクラ工業','IoTセンサー導入','高橋','B',2300000,'2027/02',''],['P-1016','つばさ建設','図面管理','田中','A',800000,'2026/12',''],
+      ['P-1017','あおぞら電機','販売管理 刷新','佐藤','B',3500000,'2027/01','競合あり'],['P-1018','やまと薬品','研修パック','鈴木','A',300000,'2026/12',''],
+      ['P-1019','かもめ観光','多言語チャット','高橋','C',1400000,'2027/03',''],['P-1020','いろは出版','編集ワークフロー','田中','B',1900000,'2027/02',''],
+      ['P-1021','なないろ不動産','契約書の電子化','佐藤','A',700000,'2026/12',''],['P-1022','ABC商事','経費精算 導入','鈴木','B',1250000,'2027/01',''],
+      ['P-1023','みどり物流','運行日報アプリ','高橋','A',650000,'2026/12',''],['P-1024','サクラ工業','品質記録 電子化','田中','C',2100000,'2027/03',''],
+      ['P-1025','ひかり食品','受発注 連携','佐藤','B',1600000,'2027/02',''],['P-1026','あおぞら電機','保守契約 更新','鈴木','A',480000,'2026/12',''],
+      ['P-1027','つばさ建設','安全教育 動画','高橋','B',550000,'2027/01',''],['P-1028','やまと薬品','MR活動の見える化','田中','C',2800000,'2027/03',''],
+      ['P-1029','かもめ観光','顧客アンケート','佐藤','A',420000,'2026/12',''],['P-1030','いろは出版','権利管理','鈴木','B',1300000,'2027/02','']];
+    const now=base.filter(r=>r[0]!=='P-1009').map(r=>{const x=[...r];
+      if(x[0]==='P-1004'){x[4]='A';x[5]=2000000;x[7]='内示あり'}
+      if(x[0]==='P-1011'){x[4]='B';x[6]='2027/02'}
+      if(x[0]==='P-1017'){x[5]=2800000;x[7]='値引き要請あり'}
+      if(x[0]==='P-1022'){x[7]='先方の予算確定待ち'}
+      if(x[0]==='P-1002')x[1]='ＡＢＣ商事';
+      if(x[0]==='P-1013')x[1]='株式会社ひかり食品';
+      if(x[0]==='P-1023')x[1]='みどり物流 ';
+      return x});
+    now.push(['P-1031','サクラ工業','設備保全クラウド','田中','B',4000000,'2027/02','新規の引き合い']);
+    const order={佐藤:0,鈴木:1,高橋:2,田中:3};now.sort((a,b)=>order[a[3]]-order[b[3]]||(a[0]<b[0]?-1:1));
+    const toRows=(title,data)=>[[s(title)],[],H.map(s),...data.map(r=>[s(r[0]),s(r[1]),s(r[2]),s(r[3]),s(r[4]),n(r[5]),s(r[6]),s(r[7])])];
+    return[{fileName:'売上見込み_2026年11月版.xlsx（デモ）',source:'demo',sheets:[sheet('見込み',toRows('2026年度 売上見込み（11月末時点・架空のデータ）',base),[{r0:0,c0:0,r1:0,c1:7}])]},
+      {fileName:'売上見込み_2026年12月版.xlsx（デモ）',source:'demo',sheets:[sheet('見込み',toRows('2026年度 売上見込み（12月時点・担当者順・架空のデータ）',now),[{r0:0,c0:0,r1:0,c1:7}])]}]}
+  /* 請求明細：システムの出力（正）と手入力の一覧 */
+  const H=['伝票番号','請求日','取引先','品目','数量','単価','金額'];
+  const sys=[
+    ['D-2001',1,'アオバ商事','保守サポート',1,36000],['D-2002',1,'みどり物流','運行日報アプリ 月額',3,8000],['D-2003',2,'みどり物流','導入支援',1,80000],
+    ['D-2004',3,'サクラ工業','IoTセンサー',12,15000],['D-2005',3,'ひかり食品','研修パック',2,45000],['D-2006',4,'あおぞら電機','データ移行',1,98000],
+    ['D-2007',5,'つばさ建設','図面管理 月額',1,12000],['D-2008',8,'やまと薬品','在庫管理 改修',1,150000],['D-2009',8,'いろは出版','編集ツール 月額',5,4000],
+    ['D-2010',9,'かもめ観光','予約サイト 保守',1,30000],['D-2011',10,'なないろ不動産','契約書の電子化',1,70000],['D-2012',10,'ABC商事','経費精算 月額',10,1200],
+    ['D-2013',11,'アオバ商事','追加開発',1,240000],['D-2014',12,'サクラ工業','品質記録 月額',4,9000],['D-2015',15,'ひかり食品','受発注 連携',1,160000],
+    ['D-2016',15,'あおぞら電機','保守契約',1,48000],['D-2017',16,'つばさ建設','安全教育 動画',3,18000],['D-2018',17,'やまと薬品','研修パック',1,30000],
+    ['D-2019',18,'かもめ観光','アンケート',1,42000],['D-2020',19,'いろは出版','権利管理',1,130000]];
+  const sysRows=[H.map(s),...sys.map(r=>[s(r[0]),d(2026,12,r[1]),s(r[2]),s(r[3]),n(r[4]),n(r[5]),n(r[4]*r[5])])];
+  const hand=[];
+  for(const r of sys){if(r[0]==='D-2012')continue;const x=[r[0],`2026/12/${String(r[1]).padStart(2,'0')}`,r[2],r[3],r[4],r[5],r[4]*r[5]];
+    if(r[0]==='D-2007')x[6]=21000;
+    if(r[0]==='D-2003')x[2]='みどり物流 ';
+    if(r[0]==='D-2016')x[1]='2026/12/16';
+    hand.push(x);if(r[0]==='D-2015')hand.push([...x])}
+  const handRows=[[s('12月 請求一覧（手入力・架空のデータ）')],H.map(s),...hand.map(r=>[s(r[0]),s(r[1]),s(r[2]),s(r[3]),n(r[4]),n(r[5]),n(r[6])]),[null,null,null,null,null,s('合計'),n(hand.reduce((a,r)=>a+r[6],0))]];
+  return[{fileName:'請求明細_システム出力.csv（デモ）',source:'demo',sheets:[sheet('請求明細',sysRows)]},
+    {fileName:'請求一覧_手入力.xlsx（デモ）',source:'demo',sheets:[sheet('12月',handRows)]}]}
+
+/* =========================================================
+   イベント
+   ========================================================= */
+let pickSide='A';
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tab){S.tab=d.tab;renderRes();return}
+  switch(d.act){
+    case'pick':pickSide=d.side;$('#fileIn').click();break;
+    case'pasteToggle':{const p=$('#paste'+d.side);p.hidden=!p.hidden;if(!p.hidden)$('#pasteT'+d.side).focus();break}
+    case'pasteGo':{const v=$('#pasteT'+d.side).value;if(!v.trim()){$('#err').textContent='貼り付ける表がありません';break}const g=parseDelim(v);$('#err').textContent='';$('#paste'+d.side).hidden=true;setSide(d.side,textBook(g,d.side==='A'?'貼り付けた表（前）':'貼り付けた表（後）','paste','貼り付け'));break}
+    case'swap':{if(!S.A&&!S.B)break;[S.A,S.B]=[S.B,S.A];renderDrops();refresh(true);break}
+    case'clear':S.A=S.B=S.tA=S.tB=S.res=null;S.keys=[];S.map=[];S.how=false;S.tab='list';S.filt={chg:true,add:true,del:true,col:''};$('#err').textContent='';$('#pasteTA').value='';$('#pasteTB').value='';renderDrops();$('#main').hidden=true;window.scrollTo({top:0,behavior:'smooth'});break;
+    case'demo':{const[a,b]=demoBooks(d.demo);S.A={book:a,si:0,hdr:{}};S.B={book:b,si:0,hdr:{}};S.tab='list';S.filt={chg:true,add:true,del:true,col:''};$('#err').textContent='';$('#main').hidden=true;renderDrops();refresh(true);break}
+    case'howToggle':S.how=!S.how;renderHow();break;
+    case'only':S.filt={chg:false,add:false,del:false,col:''};S.filt[d.kind]=true;S.tab='list';renderRes();break;
+    case'copyReport':copyText(reportText(),'報告用の文をコピーしました。メールやチャットに貼り付けてください');break;
+    case'xlsx':saveBlob(baseName()+'.xlsx',buildXlsx());break;
+    case'csv':saveBlob(baseName()+'_変更一覧.csv',new Blob([csvOf(listRowsAll())],{type:'text/csv'}));break;
+  }});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(t.id==='fileIn'){const f=t.files[0];t.value='';openFile(pickSide,f);return}
+  if(!S.res)return;
+  if(d.sheet){const sd=S[d.sheet];sd.si=+t.value;refresh(true);return}
+  if(d.hdr){const sd=S[d.hdr];sd.hdr[sd.si]=+t.value;refresh(true);return}
+  if(t.name==='mode'){S.mode=t.value;if(S.mode==='key'&&!S.keys.length&&S.auto.keys?.length)S.keys=[...S.auto.keys];rerun();return}
+  if(d.key!=null){const b=+d.key;S.keys=t.checked?[...S.keys,b]:S.keys.filter(x=>x!==b);if(!S.keys.length)S.mode='order';rerun();return}
+  if(d.rule){const k=d.rule;if(k==='tol'){const v=parseFloat(t.value);R.tol=isFinite(v)&&v>=0?v:0}else R[k]=t.checked;savePref();rerun();return}
+  if(d.mapb!=null){setMapA(+d.mapb,t.value===''?null:+t.value);rerun();return}
+  if(d.cmp!=null){S.map[+d.cmp].cmp=t.checked;rerun();return}
+  if(d.filt){S.filt[d.filt]=t.checked;renderList();return}
+  if(d.fcol!=null){S.filt.col=t.value;renderList();return}
+  if(d.sort!=null){S.sortBy=t.value;renderList();return}
+  if(d.onlychg!=null){S.onlyChg=t.checked;renderGrid();return}
+  if(d.sumcol!=null){S.sumCol=+t.value;renderRes();return}});
+for(const side of['A','B']){const dz=$('#drop'+side);
+  ['dragover','dragenter'].forEach(tp=>dz.addEventListener(tp,e=>{e.preventDefault();dz.classList.add('on')}));
+  ['dragleave','drop'].forEach(tp=>dz.addEventListener(tp,()=>dz.classList.remove('on')));
+  dz.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;
+    if(fs.length>=2){openFile('A',fs[0]).then(()=>openFile('B',fs[1]))}else openFile(side,fs[0])})}
+addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{if(e.defaultPrevented)return;e.preventDefault()});
+
+$('#ver').textContent='表のちがい探し v'+VERSION;
+if(PROMO.url&&/^https:\/\//.test(PROMO.url)){const a=document.createElement('a');a.href=PROMO.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=PROMO.label;$('#promo').append(a)}
+renderDrops();
+}
+</script>
+</body>
+</html>
